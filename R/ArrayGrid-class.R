@@ -1,6 +1,6 @@
-### =========================================================================
+### ===========================================================================
 ### ArrayGrid objects
-### -------------------------------------------------------------------------
+### ---------------------------------------------------------------------------
 
 
 ### An ArrayGrid object represents a grid on top of an array (called "the
@@ -64,7 +64,7 @@ setClass("RegularArrayGrid",
 )
 
 
-### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### Low-level helpers
 ###
 
@@ -121,7 +121,7 @@ get_RegularArrayGrid_dim <- function(refdim, spacings)
 }
 
 
-### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### Validity
 ###
 
@@ -182,7 +182,7 @@ setValidity2("ArbitraryArrayGrid", .validate_ArbitraryArrayGrid)
 setValidity2("RegularArrayGrid", .validate_RegularArrayGrid)
 
 
-### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### Getters
 ###
 
@@ -211,7 +211,7 @@ setMethod("dim", "RegularArrayGrid",
 )
 
 
-### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### Constructors
 ###
 
@@ -256,7 +256,7 @@ RegularArrayGrid <- function(refdim, spacings=refdim)
 }
 
 
-### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### [[
 ###
 
@@ -300,11 +300,14 @@ setMethod("getArrayElement", "RegularArrayGrid",
 )
 
 
-### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### dims(), lengths(), and maxlength()
 ###
 
 ### NOT exported.
+### 'x' is expected to be an ArrayGrid derivative.
+### Returns an integer vector with one element per grid element along the
+### specified dimension.
 setGeneric("get_spacings_along", signature="x",
     function(x, along) standardGeneric("get_spacings_along")
 )
@@ -370,7 +373,7 @@ setMethod("maxlength", "ArbitraryArrayGrid", .get_ArbitraryArrayGrid_maxlength)
 setMethod("maxlength", "RegularArrayGrid", .get_RegularArrayGrid_maxlength)
 
 
-### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### show()
 ###
 
@@ -395,7 +398,7 @@ setMethod("show", "ArrayGrid",
     {
         if (!is(object, "DummyArrayGrid")) {
             dim_in1string <- paste0(dim(object), collapse=" x ")
-            cat(dim_in1string, " ")
+            cat(dim_in1string, " ", sep="")
         }
         refdim_in1string <- paste0(refdim(object), collapse=" x ")
         cat(class(object), " object on a ", refdim_in1string, " array:\n",
@@ -407,7 +410,7 @@ setMethod("show", "ArrayGrid",
 )
 
 
-### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### aperm()
 ###
 ### Like aperm2() defined in this package, the methods below extend
@@ -466,7 +469,7 @@ aperm.RegularArrayGrid <-
 setMethod("aperm", "RegularArrayGrid", aperm.RegularArrayGrid)
 
 
-### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### downsample() generic and methods
 ###
 ### Reduce the "resolution" of a grid by the specified ratio.

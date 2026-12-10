@@ -11,7 +11,7 @@ Description: The S4Arrays package defines the Array virtual class to be
 biocViews: Infrastructure, DataRepresentation
 URL: https://bioconductor.org/packages/S4Arrays
 BugReports: https://github.com/Bioconductor/S4Arrays/issues
-Version: 1.15.0
+Version: 1.15.1
 License: Artistic-2.0
 Encoding: UTF-8
 Authors@R: c(
@@ -41,6 +41,7 @@ Collate: utils.R
 	Array-subassignment.R
 	ArrayViewport-class.R
 	ArrayGrid-class.R
+	compute_grid_RAF.R
 	mapToGrid.R
 	extract_array.R
 	type.R

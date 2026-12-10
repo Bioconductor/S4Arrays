@@ -166,6 +166,9 @@ export(
     ## ArrayGrid-class.R:
     DummyArrayGrid, ArbitraryArrayGrid, RegularArrayGrid,
 
+    ## compute_grid_RAF.R:
+    compute_grid_IOCAF, compute_grid_RAF,
+
     ## read_block.R:
     read_block,
 

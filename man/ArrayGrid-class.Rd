@@ -85,6 +85,20 @@ downsample(x, ratio=1L)
   }
   \item{spacings}{
     An integer vector specifying the grid spacing along each dimension.
+
+    Setting \code{spacings} to \code{refdim} (the default) will
+    define the coarsest-grained grid (a.k.a. the min-resolution or
+    lowest-resolution grid) on the reference array. This is the grid
+    made of a single grid element (i.e. \code{length(grid) == 1})
+    that covers the entire reference array.
+
+    Setting \code{spacings} to \code{rep(1, length(refdim))} will
+    define the finest-grained grid (a.k.a. the max-resolution or
+    highest-resolution grid) on the reference array. This is the grid
+    where each grid element covers a single reference array element,
+    which means that the number of grid elements in the grid is the
+    same as the number of array elements in the reference array.
+    More precisely, \code{length(grid) == length(reference array)}.
   }
   \item{tickmarks}{
     A list of integer vectors, one along each dimension of the reference
@@ -191,14 +205,14 @@ maxlength(grid2)        # does not need to compute lengths(grid2)) first
                         # so is more efficient than max(lengths(grid2))
 stopifnot(maxlength(grid2) == max(lengths(grid2)))
 
-## Max (i.e. highest) resolution grid:
+## Finest-grained grid (a.k.a. max-resolution or highest-resolution grid):
 Hgrid <- RegularArrayGrid(6:4, c(1, 1, 1))
 Hgrid
 dim(Hgrid)              # same as refdim(Hgrid)
 stopifnot(identical(dim(Hgrid), refdim(Hgrid)))
 stopifnot(all(lengths(Hgrid) == 1))
 
-## Min (i.e. lowest) resolution grid:
+## Coarsest-grained grid (a.k.a. min-resolution or lowest-resolution grid):
 Lgrid <- RegularArrayGrid(6:4, 6:4)
 Lgrid
 stopifnot(all(dim(Lgrid) == 1))
@@ -266,7 +280,7 @@ stopifnot(identical(downsample(grid2, 1), grid2))
 ## Using one ratio per dimension:
 downsample(grid2, c(2, 1))
 
-## Downsample a max resolution grid:
+## Downsample a max-resolution grid (a.k.a. finest-grained grid):
 refdim <- c(45, 16, 20)
 grid4 <- RegularArrayGrid(refdim, c(1, 1, 1))
 ratio <- c(6, 1, 3)
