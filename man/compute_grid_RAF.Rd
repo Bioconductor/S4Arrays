@@ -1,7 +1,7 @@
 \name{compute_grid_RAF}
 
 \alias{compute_grid_RAF}
-\alias{compute_grid_IOCAF}
+\alias{compute_grid_IOAF}
 
 \title{Interaction between block-processing grid and physical chunks}
 
@@ -26,8 +26,8 @@ reflects the amount of redundant reading.
 compute_grid_RAF(block_grid, chunk_grid)
 
 ## Computes the IO Cost Amplification Factor:
-compute_grid_IOCAF(block_grid, chunk_grid,
-                   chunk_IO_costs=lengths(chunk_grid))
+compute_grid_IOAF(block_grid, chunk_grid,
+                  chunk_IO_costs=lengths(chunk_grid))
 }
 
 \arguments{
@@ -38,18 +38,20 @@ compute_grid_IOCAF(block_grid, chunk_grid,
     the on-disk dataset.
   }
   \item{chunk_IO_costs}{
-    \code{compute_grid_IOCAF()} is a refinement over \code{compute_grid_RAF()}
+    \code{compute_grid_IOAF()} is a refinement over \code{compute_grid_RAF()}
     that takes into account the cost of reading a chunk into memory.
     By default, this cost is considered to be the "length" of the chunk,
     that is, the number of array elements in it.
     This can be modified by passing a vector of costs via the
     \code{chunk_IO_costs} argument. This must be a numeric vector
-    with one value per chunk in \code{chunk_grid}.
+    with one value per chunk in \code{chunk_grid}. The values cannot
+    be \code{NA}s or negative.
 
-    Note that if the cost of reading a chunk into memory is the same
-    for all the chunks (which is typically the case when all the chunks
-    have the same length i.e. same number of array elements), then
-    \code{compute_grid_IOCAF()} returns the same as \code{compute_grid_RAF()}.
+    Note that multiplying the vector of costs by a constant doesn't change
+    the result of \code{compute_grid_IOAF()}.
+
+    Also note that, when using the default costs, \code{compute_grid_IOAF()}
+    is the same as \code{compute_grid_RAF()}.
   }
 }
 
@@ -72,13 +74,17 @@ compute_grid_IOCAF(block_grid, chunk_grid,
 
     \item \emph{Physical chunks}:
       When the on-disk dataset is stored in a format that uses physical
-      chunks (e.g. HDF5 or Zarr), the block-processing grid needs to be
-      chosen in order to avoid (or minimize) redundant reads. For example
-      this is achieved when the blocks match the physical chunks (i.e.
-      one block per chunk). This guarantees that each physical chunk is
-      read only once during a pass on the grid (no redundant reads).
-      This is also achieved when each block contains \emph{a whole number}
-      of chunks.
+      chunks (e.g. HDF5 or Zarr), a chunk is typically loaded in full each
+      time any block steps on it. Note that, even though HDF5 uses a chunk
+      cache (and Zarr may use one too), this model assumes no chunk cache,
+      so every overlapping block triggers a fresh chunk read.
+
+      A "good" block-processing grid needs to be chosen in a way that avoids
+      (or minimizes) redundant reads. For example this is achieved when the
+      blocks match the physical chunks (i.e. one block per chunk). This
+      guarantees that each physical chunk is read only once during a pass
+      on the grid (no redundant reads). This is also achieved when each
+      block contains \emph{a whole number} of chunks.
 
     \item \emph{Optimal block-processing grid}:
       A block-processing grid is considered optimal relative to a given
@@ -91,22 +97,23 @@ compute_grid_IOCAF(block_grid, chunk_grid,
       counties situated on each side of the stateline (the chunks).
 
       As soon as (at least) one physical chunk overlaps with more than
-      one block, the grid is no longer optimal, because that chunk is going
-      to be read more than one time (once per each block that it overlaps
-      with) during a pass on the block-processing grid.
+      one block, the grid is no longer optimal, because that chunk is
+      going to be loaded more than once (on time per each block that
+      the chunk overlaps) during a pass on the block-processing grid.
 
       Next we introduce a metric that measures how "bad" an arbitrary
       block-processing grid is, that is, how far it is from being optimal.
 
     \item \emph{Read Amplification Factor}:
-      Roughly speaking, the \emph{Read Amplification Factor} (RAF) of
-      a block-processing grid is the amount of redundant reading that
-      will occur during a pass on the block-processing grid.
-      It's defined as follow:
+      The \emph{Read Amplification Factor} (RAF) of a block-processing grid
+      is the amount of redundant reading that will occur during a pass on
+      the block-processing grid. It's defined as follows:
 
-      The RAF is the number of times any given array element in the on-disk
-      dataset is going to be read during a pass on the block-processing
-      grid, averaged over all the array elements.
+      During a pass on the block-processing grid, a given array element in
+      the on-disk dataset is going to be read each time the chunk containing
+      it is read (chunks are always read in full). The RAF is the number of
+      times any given array element is going to be read averaged over all
+      the array elements.
 
       For example an RAF of 2.5 means that each array element is going
       to be read 2.5 times (in average) during a pass on the block-processing
@@ -117,10 +124,14 @@ compute_grid_IOCAF(block_grid, chunk_grid,
 }
 
 \value{
-  \code{compute_grid_RAF()} and \code{compute_grid_IOCAF()} both return
-  a single numeric value. Thi is the Read Amplification Factor for
+  \code{compute_grid_RAF()} and \code{compute_grid_IOAF()} both return
+  a single numeric value. This is the Read Amplification Factor for
   \code{compute_grid_RAF()} and the IO Cost Amplification Factor for
-  \code{compute_grid_IOCAF()}. This value is always >= 1.
+  \code{compute_grid_IOAF()}.
+
+  Under "normal circumstances" (i.e. when \code{chunk_grid} has no
+  empty chunks and not all costs in \code{chunk_IO_costs} are zeros),
+  this value is always >= 1.
 }
 
 \seealso{

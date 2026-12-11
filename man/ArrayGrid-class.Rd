@@ -53,14 +53,18 @@
   partitioning of a multidimensional array into block-shaped regions
   called \emph{viewports}.
 
+  More precisely, it's a rectilinear partitioning of the array, that is,
+  the partitioning is the Cartesian product of per-dimension partitionings.
+
   The array on top of which the grid is defined is referred to as
   \emph{the reference array}.
 
-  The \pkg{S4Arrays} package defines the ArrayGrid class to formally
-  represent a grid.
+  The \pkg{S4Arrays} package defines the ArrayGrid and \link{ArrayViewport}
+  classes to formally represent grids and viewports.
 
   ArrayGrid and \link{ArrayViewport} objects are primarily used in the
-  context of block processing of array-like objects.
+  context of block processing of array-like objects that are typically
+  stored on disk and too big to fit in memory.
 
   There are two variants of ArrayGrid objects:
   \itemize{

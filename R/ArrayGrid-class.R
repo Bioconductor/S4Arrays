@@ -490,7 +490,7 @@ setGeneric("downsample", signature="x",
     if (length(ratio) != 1L && length(ratio) != ndim)
         stop(wmsg("'length(ratio)' must be 1 or the sane as 'length(dim(x))'"))
     if (S4Vectors:::anyMissingOrOutside(ratio, 0L))
-        stop(wmsg("'ratio' cannot contain negative or NA values"))
+        stop(wmsg("'ratio' cannot contain NAs or negative values"))
     if (length(ratio) != ndim)
         ratio <- rep.int(ratio, ndim)
     if (any(ratio == 0L & x_dim != 0L))
