@@ -193,6 +193,19 @@ setMethod("show", "ArrayViewport",
 ### makeNindexFromArrayViewport()
 ###
 
+### TODO: Should this go in IRanges?
+### Similar to IRanges:::unlist_as_integer() but returns a list of integer
+### vectors instead of an integer vector.
+.ranges_as_list_of_integer_vectors <- function(x)
+{
+    stopifnot(is(x, "IRanges"))
+    #as.list(as(x, "CompressedIntegerList"))  # quite inefficient!
+    ## About 20x to 50x faster than the above.
+    lapply(seq_along(x),
+        function(along) sequence(width(x)[along], from=start(x)[along])
+    )
+}
+
 makeNindexFromArrayViewport <- function(viewport, expand.RangeNSBS=FALSE)
 {
     viewport_ranges <- ranges(viewport)
@@ -220,9 +233,12 @@ makeNindexFromArrayViewport <- function(viewport, expand.RangeNSBS=FALSE)
             }
         )
     }
-    if (length(expand_idx) != 0L)
-        Nindex[expand_idx] <- as.list(as(viewport_ranges[expand_idx],
-                                         "CompressedIntegerList"))
+    if (length(expand_idx) != 0L) {
+        if (length(expand_idx) != ndim)
+            viewport_ranges <- viewport_ranges[expand_idx]
+        Nindex[expand_idx] <-
+            .ranges_as_list_of_integer_vectors(viewport_ranges)
+    }
     Nindex
 }
 
