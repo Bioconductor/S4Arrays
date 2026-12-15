@@ -19,6 +19,7 @@ static const R_CallMethodDef callMethods[] = {
 /* array_selection.c */
 	CALLMETHOD_DEF(C_Lindex2Mindex, 3),
 	CALLMETHOD_DEF(C_Mindex2Lindex, 4),
+	CALLMETHOD_DEF(C_IRanges2Nindex, 2),
 
 /* dim_tuning_utils.c */
 	CALLMETHOD_DEF(C_tune_dims, 2),
