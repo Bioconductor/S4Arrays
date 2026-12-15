@@ -423,3 +423,31 @@ SEXP C_Mindex2Lindex(SEXP Mindex, SEXP dim, SEXP use_names, SEXP as_integer)
 	return ans;
 }
 
+
+/****************************************************************************
+ * Go from IRanges to Nindex
+ */
+
+/* --- .Call ENTRY POINT --- */
+SEXP C_IRanges2Nindex(SEXP x_start, SEXP x_width)
+{
+	const int *x_start_p, *x_width_p;
+	int x_len = check_integer_pairs(x_start, x_width,
+					&x_start_p, &x_width_p,
+					"start(x)", "width(x)");
+	SEXP ans = PROTECT(NEW_LIST(x_len));
+	for (int i = 0; i < x_len; i++) {
+		int s = x_start_p[i];  /* start(x)[[i]] */
+		int w = x_width_p[i];  /* width(x)[[i]] */
+		if (w < 0)  /* should never happen */
+			error("width(x)[[%d]] < 0", i);
+		SEXP ans_elt = PROTECT(NEW_INTEGER(w));
+		for (int k = 0; k < w; k++)
+			INTEGER(ans_elt)[k] = s++;
+		SET_VECTOR_ELT(ans, i, ans_elt);
+		UNPROTECT(1);
+	}
+	UNPROTECT(1);
+	return ans;
+}
+

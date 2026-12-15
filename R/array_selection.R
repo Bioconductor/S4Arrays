@@ -68,3 +68,10 @@ Mindex_row_is_repeated <- function(Mindex)
     c(rowSums(m1 == m2) == ncol(Mindex), FALSE)
 }
 
+### NOT exported.
+IRanges2Nindex <- function(x)
+{
+    stopifnot(is(x, "IRanges"))
+    .Call2("C_IRanges2Nindex", start(x), width(x), PACKAGE="S4Arrays")
+}
+

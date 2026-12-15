@@ -8,6 +8,7 @@
 
 SEXP C_Lindex2Mindex(SEXP Lindex, SEXP dim, SEXP use_names);
 SEXP C_Mindex2Lindex(SEXP Mindex, SEXP dim, SEXP use_names, SEXP as_integer);
+SEXP C_IRanges2Nindex(SEXP x_start, SEXP x_width);
 
 #endif  /* _ARRAY_SELECTION_H_ */
 
