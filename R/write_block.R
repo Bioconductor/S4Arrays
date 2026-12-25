@@ -64,7 +64,7 @@ setMethod("write_block", "ANY",
 ###
 
 ### NOT exported but used in the HDF5Array and ZarrArray packages!
-stop_if_viewport_on_2D_sink_is_not_full_height <- function(sink, viewport)
+stop_if_2D_viewport_not_full_height <- function(sink, viewport)
 {
     sink_dim <- dim(sink)
     stopifnot(length(sink_dim) == 2L,
@@ -83,17 +83,40 @@ stop_if_viewport_on_2D_sink_is_not_full_height <- function(sink, viewport)
               "'nrow(viewport)' is equal to 'nrow(sink)'."))
 }
 
+### NOT exported but used in the ZarrArray package!
+stop_if_2D_viewport_not_full_width <- function(sink, viewport)
+{
+    sink_dim <- dim(sink)
+    stopifnot(length(sink_dim) == 2L,
+              is(viewport, "ArrayViewport"),
+              identical(refdim(viewport), sink_dim))
+
+    if (identical(ncol(viewport), ncol(sink)))
+        return(invisible(NULL))
+
+    s <- make_string_from_ArrayViewport(viewport, with.brackets=TRUE)
+    stop(wmsg("Invalid viewport passed to write_block(): ", s),
+         "\n\n  ",
+         wmsg("The write_block() method for ", class(sink)[[1L]], " objects ",
+              "can only be used to write a block to a viewport that ",
+              "spans full rows, that is, to a viewport for which ",
+              "'ncol(viewport)' is equal to 'ncol(sink)'."))
+}
+
 ### NOT exported but used in the HDF5Array and ZarrArray packages!
-stop_if_viewport_on_2D_sink_is_not_adj_to_prev <- function(sink, viewport,
-                                                           expected_start_col)
+stop_if_2D_viewport_not_adjacent_to_previous <- function(sink, viewport,
+                                                         expected_start_col,
+                                                         byrow=FALSE)
 {
     sink_dim <- dim(sink)
     stopifnot(length(sink_dim) == 2L,
               is(viewport, "ArrayViewport"),
               identical(refdim(viewport), sink_dim),
-              isSingleInteger(expected_start_col))
+              isSingleInteger(expected_start_col),
+              isTRUEorFALSE(byrow))
 
-    if (identical(start(viewport)[[2L]], expected_start_col))
+    start_col <- start(viewport)[[if (byrow) 1L else 2L]]
+    if (identical(start_col, expected_start_col))
         return(invisible(NULL))
 
     s <- make_string_from_ArrayViewport(viewport, with.brackets=TRUE)
