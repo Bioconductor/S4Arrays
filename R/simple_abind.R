@@ -64,13 +64,13 @@ combine_dims_along <- function(dims, along)
     ans_dim
 }
 
-### Assume all the arrays in 'objects' have the same number of dimensions.
-.combine_dimnames <- function(objects)
+### Use the first non-NULL names for each dimension.
+.combine_dimnames <- function(dimnames_list, ndim)
 {
-    lapply(seq_along(dim(objects[[1L]])),
+    lapply(seq_len(ndim),
         function(n) {
-            for (object in objects) {
-                dn <- dimnames(object)[[n]]
+            for (object_dimnames in dimnames_list) {
+                dn <- object_dimnames[[n]]
                 if (!is.null(dn))
                     return(dn)
             }
@@ -83,8 +83,11 @@ combine_dimnames_along <- function(objects, dims, along)
 {
     stopifnot(is.matrix(dims), is.integer(dims),
               isSingleInteger(along), along >= 1L, along <= nrow(dims))
-    dimnames <- .combine_dimnames(objects)
-    along_names <- lapply(objects, function(object) dimnames(object)[[along]])
+    ## dimnames() on a delayed binding can itself call this function.
+    ## Read it once per object, regardless of the number of dimensions.
+    dimnames_list <- lapply(objects, dimnames)
+    dimnames <- .combine_dimnames(dimnames_list, nrow(dims))
+    along_names <- lapply(dimnames_list, `[[`, along)
     if (!all(S4Vectors:::sapply_isNULL(along_names))) {
         fix_idx <- which(lengths(along_names) != dims[along, ])
         along_names[fix_idx] <- lapply(dims[along, fix_idx], character)

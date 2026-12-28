@@ -41,6 +41,31 @@ test_that("simple_abind()", {
     expect_identical(simple_abind(a5, a4, along=3), expected)
 })
 
+test_that("combine_dimnames_along() reads each input's names once", {
+    counted <- setClass("S4ArraysTestMatrix", contains="matrix", where=environment())
+    setMethod("dimnames", "S4ArraysTestMatrix", function(x) {
+        reads <<- reads + 1L
+        dimnames(x@.Data)
+    }, where=environment())
+    on.exit({
+        removeMethod("dimnames", "S4ArraysTestMatrix", where=environment())
+        removeClass("S4ArraysTestMatrix", where=environment())
+    }, add=TRUE)
+
+    objects <- list(matrix(1:4, 2),
+                    matrix(5:8, 2, dimnames=list(c("a", "b"), NULL)),
+                    matrix(9:12, 2, dimnames=list(c("x", "y"), c("p", "q"))))
+    inputs <- lapply(objects, counted)
+    for (along in 1:2) {
+        dims <- S4Arrays:::get_dims_to_bind(inputs, along)
+        reads <- 0L
+        current <- S4Arrays:::combine_dimnames_along(inputs, dims, along)
+        expect_identical(reads, length(inputs))
+        expected <- do.call(if (along == 1L) rbind else cbind, objects)
+        expect_identical(current, dimnames(expected))
+    }
+})
+
 test_that("homogenize_abind_input_objects()", {
     homogenize_abind_input_objects <- S4Arrays:::homogenize_abind_input_objects
 
